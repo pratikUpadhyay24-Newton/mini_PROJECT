@@ -1,0 +1,73 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>My Enquiries</h1>
+      <p>Track visit requests you sent to room owners.</p>
+    </div>
+    <a href="/rooms" class="btn btn-outline btn-sm">Browse Rooms</a>
+  </div>
+</div>
+
+<div class="container">
+  <% if (enquiries.length === 0) { %>
+    <div class="empty-state">
+      <h3>No enquiries sent yet</h3>
+      <p>Open any room listing and send a visit enquiry to connect with the owner.</p>
+      <a href="/rooms" class="btn btn-primary btn-sm">Find Rooms</a>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Owner Contact</th>
+            <th>Message &amp; Visit Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% enquiries.forEach((enq) => { %>
+            <tr>
+              <td>
+                <% if (enq.room) { %>
+                  <a href="/rooms/<%= enq.room._id %>"><strong><%= enq.room.title %></strong></a>
+                  <div class="form-hint tabular"><%= formatINR(enq.room.rent) %>/mo · <%= enq.room.city %></div>
+                <% } else { %>
+                  <span class="form-hint">Listing removed</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (enq.vendor) { %>
+                  <strong><%= enq.vendor.businessName || enq.vendor.name %></strong>
+                  <div class="form-hint"><%= enq.vendor.phone || enq.vendor.email %></div>
+                <% } %>
+              </td>
+              <td>
+                <div style="max-width: 320px;"><%= enq.message %></div>
+                <% if (enq.preferredVisitDate) { %>
+                  <div class="form-hint">
+                    Preferred visit: <%= new Date(enq.preferredVisitDate).toLocaleDateString('en-IN') %>
+                  </div>
+                <% } %>
+              </td>
+              <td>
+                <span class="badge badge-<%= enq.status %>"><%= enq.status %></span>
+              </td>
+              <td>
+                <% if (enq.room && enq.status === 'visited') { %>
+                  <a href="/rooms/<%= enq.room._id %>" class="btn btn-primary btn-sm">Review Room</a>
+                <% } else if (enq.room) { %>
+                  <a href="/rooms/<%= enq.room._id %>" class="btn btn-outline btn-sm">View Room</a>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

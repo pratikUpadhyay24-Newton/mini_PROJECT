@@ -1,0 +1,15 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container" style="padding-top: 3rem;">
+  <div class="empty-state" style="max-width: 560px; margin: 0 auto;">
+    <p style="font-size: 0.875rem; font-weight: 700; color: #991b1b; margin-bottom: 0.35rem;">
+      ERROR <%= typeof status !== 'undefined' ? status : 500 %>
+    </p>
+    <h1 style="font-size: 1.5rem; margin-bottom: 0.5rem;"><%= title || 'Something went wrong' %></h1>
+    <p><%= message || 'An unexpected error occurred. Please try again.' %></p>
+    <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="/" class="btn btn-primary btn-sm">Go Home</a>
+      <a href="/rooms" class="btn btn-outline btn-sm">Browse Rooms</a>
+    </div>
+  </div>
+</div>

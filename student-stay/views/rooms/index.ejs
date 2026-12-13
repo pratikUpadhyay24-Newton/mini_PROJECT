@@ -1,0 +1,201 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>
+        <% if (selectedCollege) { %>
+          Rooms near <%= selectedCollege.name %>
+        <% } else { %>
+          Browse available student rooms
+        <% } %>
+      </h1>
+      <p>
+        <% if (selectedCollege) { %>
+          Showing rooms within <strong><%= filters.distance %> km</strong> of <%= selectedCollege.name %> (<%= selectedCollege.city %>)
+        <% } else { %>
+          Pick a college on the left to filter by straight-line distance from campus.
+        <% } %>
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="search-layout">
+    <aside class="card filter-panel">
+      <h2>Filters</h2>
+      <form action="/rooms" method="GET" class="form-grid">
+        <div class="form-group">
+          <label for="filter-college">College</label>
+          <select id="filter-college" name="college">
+            <option value="">Any college</option>
+            <% colleges.forEach((c) => { %>
+              <option
+                value="<%= c._id %>"
+                <%= filters.college === c._id.toString() ? 'selected' : '' %>
+              >
+                <%= c.name %> (<%= c.city %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filter-distance">Max distance from college</label>
+          <select id="filter-distance" name="distance">
+            <% [1, 2, 5, 10].forEach((km) => { %>
+              <option value="<%= km %>" <%= Number(filters.distance) === km ? 'selected' : '' %>>
+                Within <%= km %> km
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label for="filter-min-rent">Min rent (₹)</label>
+            <input
+              type="number"
+              id="filter-min-rent"
+              name="minRent"
+              min="0"
+              step="500"
+              value="<%= filters.minRent !== undefined ? filters.minRent : '' %>"
+              placeholder="2000"
+            >
+          </div>
+          <div class="form-group">
+            <label for="filter-max-rent">Max rent (₹)</label>
+            <input
+              type="number"
+              id="filter-max-rent"
+              name="maxRent"
+              min="0"
+              step="500"
+              value="<%= filters.maxRent !== undefined ? filters.maxRent : '' %>"
+              placeholder="15000"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="filter-type">Room type</label>
+          <select id="filter-type" name="roomType">
+            <option value="">All types</option>
+            <% ['single', 'double', 'triple', 'pg', 'flat'].forEach((type) => { %>
+              <option value="<%= type %>" <%= filters.roomType === type ? 'selected' : '' %>>
+                <%= roomTypeLabel(type) %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filter-gender">Gender preference</label>
+          <select id="filter-gender" name="gender">
+            <option value="">Any preference</option>
+            <option value="boys" <%= filters.gender === 'boys' ? 'selected' : '' %>>Boys only</option>
+            <option value="girls" <%= filters.gender === 'girls' ? 'selected' : '' %>>Girls only</option>
+            <option value="any" <%= filters.gender === 'any' ? 'selected' : '' %>>Boys &amp; Girls</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filter-sort">Sort by</label>
+          <select id="filter-sort" name="sort">
+            <option value="distance" <%= filters.sort === 'distance' ? 'selected' : '' %>>
+              Nearest first
+            </option>
+            <option value="rent_asc" <%= filters.sort === 'rent_asc' ? 'selected' : '' %>>
+              Rent: Low to High
+            </option>
+            <option value="rent_desc" <%= filters.sort === 'rent_desc' ? 'selected' : '' %>>
+              Rent: High to Low
+            </option>
+            <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>
+              Newest listings
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Amenities</span>
+          <div class="checkbox-grid">
+            <% amenitiesList.forEach((item) => { %>
+              <label class="checkbox-item">
+                <input
+                  type="checkbox"
+                  name="amenities"
+                  value="<%= item %>"
+                  <%= (filters.amenities || []).includes(item) ? 'checked' : '' %>
+                >
+                <span><%= item %></span>
+              </label>
+            <% }) %>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+        <a href="/rooms" class="btn btn-outline btn-block btn-sm">Clear All</a>
+      </form>
+    </aside>
+
+    <section>
+      <div class="results-bar">
+        <p style="margin: 0; color: var(--muted); font-size: 0.9375rem;">
+          <strong style="color: var(--text);" class="tabular"><%= pagination.total %></strong>
+          <%= pagination.total === 1 ? 'room' : 'rooms' %> found
+        </p>
+      </div>
+
+      <% if (rooms.length === 0) { %>
+        <div class="empty-state">
+          <h3>No matching rooms found</h3>
+          <p>Try increasing the distance radius, widening your rent range, or clearing some amenities.</p>
+          <a href="/rooms" class="btn btn-outline btn-sm">Reset Filters</a>
+        </div>
+      <% } else { %>
+        <div class="rooms-grid">
+          <% rooms.forEach((room) => { %>
+            <%- include('../partials/roomCard', { room }) %>
+          <% }) %>
+        </div>
+
+        <% if (pagination.totalPages > 1) { %>
+          <%
+            function buildPageUrl(targetPage) {
+              const params = new URLSearchParams();
+              if (filters.college) params.set('college', filters.college);
+              if (filters.distance) params.set('distance', String(filters.distance));
+              if (filters.minRent !== undefined) params.set('minRent', String(filters.minRent));
+              if (filters.maxRent !== undefined) params.set('maxRent', String(filters.maxRent));
+              if (filters.roomType) params.set('roomType', filters.roomType);
+              if (filters.gender) params.set('gender', filters.gender);
+              if (filters.sort) params.set('sort', filters.sort);
+              (filters.amenities || []).forEach((a) => params.append('amenities', a));
+              params.set('page', String(targetPage));
+              return '/rooms?' + params.toString();
+            }
+          %>
+          <nav class="pagination" aria-label="Pagination">
+            <% if (pagination.page > 1) { %>
+              <a class="page-link" href="<%= buildPageUrl(pagination.page - 1) %>">Previous</a>
+            <% } %>
+            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+              <a
+                class="page-link <%= p === pagination.page ? 'is-active' : '' %>"
+                href="<%= buildPageUrl(p) %>"
+              >
+                <%= p %>
+              </a>
+            <% } %>
+            <% if (pagination.page < pagination.totalPages) { %>
+              <a class="page-link" href="<%= buildPageUrl(pagination.page + 1) %>">Next</a>
+            <% } %>
+          </nav>
+        <% } %>
+      <% } %>
+    </section>
+  </div>
+</div>

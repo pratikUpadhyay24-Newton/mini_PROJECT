@@ -1,0 +1,110 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container">
+  <div class="auth-wrap">
+    <div class="card">
+      <h1>Create an account</h1>
+      <p class="form-hint" style="margin-bottom: 1.25rem;">
+        Register as a student looking for accommodation or as a room owner / PG vendor.
+      </p>
+
+      <form action="/auth/register" method="POST" class="form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="form-group">
+          <label for="reg-role">I am registering as</label>
+          <select id="reg-role" name="role" data-role-select required>
+            <option value="student" <%= (formData.role || 'student') === 'student' ? 'selected' : '' %>>
+              Student (finding a room)
+            </option>
+            <option value="vendor" <%= formData.role === 'vendor' ? 'selected' : '' %>>
+              Room Owner / PG Vendor (listing rooms)
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-name">Full name</label>
+          <input
+            type="text"
+            id="reg-name"
+            name="name"
+            value="<%= formData.name || '' %>"
+            required
+            autocomplete="name"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Email address</label>
+          <input
+            type="email"
+            id="reg-email"
+            name="email"
+            value="<%= formData.email || '' %>"
+            required
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="reg-phone">Phone number</label>
+          <input
+            type="tel"
+            id="reg-phone"
+            name="phone"
+            value="<%= formData.phone || '' %>"
+            placeholder="e.g. 9876543210"
+            required
+            autocomplete="tel"
+          >
+        </div>
+
+        <div class="form-group" data-student-fields>
+          <label for="reg-college">College (optional)</label>
+          <select id="reg-college" name="collegeId">
+            <option value="">Select later</option>
+            <% colleges.forEach((c) => { %>
+              <option
+                value="<%= c._id %>"
+                <%= formData.collegeId === c._id.toString() ? 'selected' : '' %>
+              >
+                <%= c.name %> (<%= c.city %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group" data-vendor-fields style="display: none;">
+          <label for="reg-business">Hostel / PG / Owner Business Name</label>
+          <input
+            type="text"
+            id="reg-business"
+            name="businessName"
+            value="<%= formData.businessName || '' %>"
+            placeholder="e.g. Saraswati Residency"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input
+            type="password"
+            id="reg-password"
+            name="password"
+            minlength="6"
+            required
+            autocomplete="new-password"
+          >
+          <span class="form-hint">Minimum 6 characters.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <p class="form-hint" style="margin-top: 1.15rem; margin-bottom: 0;">
+        Already registered? <a href="/auth/login">Log in here</a>.
+      </p>
+    </div>
+  </div>
+</div>

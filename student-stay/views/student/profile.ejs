@@ -1,0 +1,62 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="page-header">
+  <div class="container">
+    <h1>My Profile</h1>
+    <p>Keep your contact phone and default college up to date.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card" style="max-width: 560px;">
+    <form action="/student/profile" method="POST" class="form-grid">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="form-group">
+        <label for="profile-email">Email</label>
+        <input type="email" id="profile-email" value="<%= currentUser.email %>" disabled>
+      </div>
+
+      <div class="form-group">
+        <label for="profile-name">Full name</label>
+        <input
+          type="text"
+          id="profile-name"
+          name="name"
+          value="<%= formData.name || '' %>"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="profile-phone">Phone number</label>
+        <input
+          type="tel"
+          id="profile-phone"
+          name="phone"
+          value="<%= formData.phone || '' %>"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="profile-college">Your college</label>
+        <select id="profile-college" name="collegeId">
+          <option value="">None selected</option>
+          <% colleges.forEach((c) => { %>
+            <option
+              value="<%= c._id %>"
+              <%= formData.collegeId === c._id.toString() ? 'selected' : '' %>
+            >
+              <%= c.name %> (<%= c.city %>)
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div>
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+      </div>
+    </form>
+  </div>
+</div>

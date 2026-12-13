@@ -1,0 +1,108 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Vendor Dashboard</h1>
+      <p><%= currentUser.businessName || currentUser.name %> · Manage room listings and student enquiries</p>
+    </div>
+    <div class="action-row">
+      <a href="/vendor/enquiries" class="btn btn-outline btn-sm">
+        Enquiry Inbox (<%= counts.newEnquiries %> new)
+      </a>
+      <a href="/vendor/rooms/new" class="btn btn-primary btn-sm">+ Add New Room</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="stats-grid tabular">
+    <div class="stat-card">
+      <div class="stat-label">Total Listings</div>
+      <div class="stat-value"><%= counts.total %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Approved</div>
+      <div class="stat-value"><%= counts.approved %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending Review</div>
+      <div class="stat-value"><%= counts.pending %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">New Enquiries</div>
+      <div class="stat-value"><%= counts.newEnquiries %></div>
+    </div>
+  </div>
+
+  <% if (rooms.length === 0) { %>
+    <div class="empty-state">
+      <h3>You haven't listed any rooms yet</h3>
+      <p>Add your first room with photos and its map pin so nearby students can find it.</p>
+      <a href="/vendor/rooms/new" class="btn btn-primary btn-sm">Add Your First Room</a>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Rent &amp; Type</th>
+            <th>Moderation</th>
+            <th>Availability</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rooms.forEach((room) => { %>
+            <tr>
+              <td>
+                <a href="/rooms/<%= room._id %>"><strong><%= room.title %></strong></a>
+                <div class="form-hint"><%= room.address %>, <%= room.city %></div>
+                <% if (room.status === 'rejected' && room.rejectReason) { %>
+                  <div class="form-hint" style="color: #991b1b; margin-top: 0.25rem;">
+                    Reason: <%= room.rejectReason %>
+                  </div>
+                <% } %>
+              </td>
+              <td class="tabular">
+                <strong><%= formatINR(room.rent) %>/mo</strong>
+                <div class="form-hint"><%= roomTypeLabel(room.roomType) %> · <%= genderLabel(room.gender) %></div>
+              </td>
+              <td>
+                <span class="badge badge-<%= room.status %>"><%= room.status %></span>
+              </td>
+              <td>
+                <span class="badge <%= room.isAvailable ? 'badge-available' : 'badge-full' %>">
+                  <%= room.isAvailable ? 'Available' : 'Full' %>
+                </span>
+              </td>
+              <td>
+                <div class="action-row">
+                  <a href="/vendor/rooms/<%= room._id %>/edit" class="btn btn-outline btn-sm">Edit</a>
+
+                  <form action="/vendor/rooms/<%= room._id %>/availability?_method=PATCH" method="POST" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn btn-outline btn-sm">
+                      <%= room.isAvailable ? 'Mark Full' : 'Mark Available' %>
+                    </button>
+                  </form>
+
+                  <form
+                    action="/vendor/rooms/<%= room._id %>?_method=DELETE"
+                    method="POST"
+                    class="inline-form"
+                    data-confirm="Delete this room listing and all its photos? This cannot be undone."
+                  >
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

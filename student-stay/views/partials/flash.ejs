@@ -1,0 +1,51 @@
+<%
+  const hasSuccess = typeof flashSuccess !== 'undefined' && flashSuccess.length > 0;
+  const hasFlashErr = typeof flashError !== 'undefined' && flashError.length > 0;
+  const hasFormErr = typeof errors !== 'undefined' && errors.length > 0;
+%>
+<% if (hasSuccess || hasFlashErr || hasFormErr) { %>
+  <div class="container alert-stack">
+    <% if (hasSuccess) { %>
+      <% flashSuccess.forEach((msg) => { %>
+        <div class="alert alert-success" role="status">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span><%= msg %></span>
+        </div>
+      <% }) %>
+    <% } %>
+
+    <% if (hasFlashErr) { %>
+      <% flashError.forEach((msg) => { %>
+        <div class="alert alert-error" role="alert">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span><%= msg %></span>
+        </div>
+      <% }) %>
+    <% } %>
+
+    <% if (hasFormErr) { %>
+      <div class="alert alert-error" role="alert">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <div>
+          <strong>Please fix the following:</strong>
+          <ul>
+            <% errors.forEach((errMsg) => { %>
+              <li><%= errMsg %></li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+    <% } %>
+  </div>
+<% } %>

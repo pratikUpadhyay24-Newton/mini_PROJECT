@@ -1,0 +1,89 @@
+<%
+  const thumbUrl = room.photos && room.photos.length > 0 ? room.photos[0].url : '/images/no-photo.svg';
+  const isSaved =
+    currentUser &&
+    currentUser.role === 'student' &&
+    Array.isArray(currentUser.wishlist) &&
+    currentUser.wishlist.some((id) => id.toString() === room._id.toString());
+%>
+<article class="room-card">
+  <div class="room-card-media">
+    <a href="/rooms/<%= room._id %>" class="room-card-media-link" aria-label="View <%= room.title %>">
+      <img src="<%= thumbUrl %>" alt="<%= room.title %>" loading="lazy">
+    </a>
+
+    <div class="room-card-price tabular">
+      <%= formatINR(room.rent) %> <span>/ mo</span>
+    </div>
+
+    <div class="room-card-heart-wrap">
+      <% if (currentUser && currentUser.role === 'student') { %>
+        <form action="/rooms/<%= room._id %>/wishlist" method="POST" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button
+            type="submit"
+            class="heart-btn <%= isSaved ? 'is-saved' : '' %>"
+            aria-label="<%= isSaved ? 'Remove from wishlist' : 'Save to wishlist' %>"
+            title="<%= isSaved ? 'Remove from wishlist' : 'Save to wishlist' %>"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </form>
+      <% } else if (!currentUser) { %>
+        <a
+          href="/auth/login?next=<%= encodeURIComponent('/rooms/' + room._id) %>"
+          class="heart-btn"
+          aria-label="Log in to save room"
+          title="Log in to save room"
+        >
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="room-card-body">
+    <h3 class="room-card-title">
+      <a href="/rooms/<%= room._id %>"><%= room.title %></a>
+    </h3>
+
+    <p class="room-card-location">
+      <svg class="icon" style="width: 15px; height: 15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+      <span><%= room.address %>, <%= room.city %></span>
+    </p>
+
+    <% if (typeof room.distance === 'number') { %>
+      <div class="room-card-distance tabular">
+        <svg class="icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+        <span><%= formatDistance(room.distance) %></span>
+      </div>
+    <% } %>
+
+    <div class="room-card-meta">
+      <div class="meta-tags">
+        <span class="tag"><%= roomTypeLabel(room.roomType) %></span>
+        <span class="tag"><%= genderLabel(room.gender) %></span>
+      </div>
+
+      <div class="rating-chip tabular" title="Average student rating">
+        <% if (room.reviewCount > 0) { %>
+          <svg class="icon star-icon" style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span><%= room.avgRating.toFixed(1) %> (<%= room.reviewCount %>)</span>
+        <% } else { %>
+          <span style="color: var(--muted); font-weight: 500;">New</span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,33 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Saved Rooms</h1>
+      <p>Shortlisted rooms you want to compare or visit.</p>
+    </div>
+    <a href="/rooms" class="btn btn-outline btn-sm">Browse More</a>
+  </div>
+</div>
+
+<div class="container">
+  <% if (rooms.length === 0) { %>
+    <div class="empty-state">
+      <h3>Your wishlist is empty</h3>
+      <p>Save rooms while browsing so you can compare rent, distance, and amenities later.</p>
+      <a href="/rooms" class="btn btn-primary btn-sm">Find Rooms</a>
+    </div>
+  <% } else { %>
+    <div class="rooms-grid">
+      <% rooms.forEach((room) => { %>
+        <div>
+          <%- include('../partials/roomCard', { room }) %>
+          <form action="/rooms/<%= room._id %>/wishlist" method="POST" style="margin-top: 0.45rem;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-outline btn-sm btn-block">Remove from Wishlist</button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

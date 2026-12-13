@@ -1,0 +1,194 @@
+<% layout('layouts/boilerplate') %>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <span class="hero-badge">
+      <svg class="icon" style="width: 15px; height: 15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>Verified Campus Stays</span>
+    </span>
+
+    <h1>Find a comfortable room near your college.</h1>
+    <p class="hero-lead">
+      Compare monthly rent, straight-line distance from campus, amenities, and verified student reviews before you schedule a visit.
+    </p>
+
+    <form action="/rooms" method="GET" class="search-panel">
+      <div class="search-grid">
+        <div class="form-group">
+          <label for="home-college">Your College</label>
+          <select id="home-college" name="college">
+            <option value="">All colleges &amp; cities</option>
+            <%
+              const userCollegeId =
+                currentUser && currentUser.college && currentUser.college._id
+                  ? currentUser.college._id.toString()
+                  : '';
+            %>
+            <% colleges.forEach((c) => { %>
+              <option
+                value="<%= c._id %>"
+                <%= userCollegeId === c._id.toString() ? 'selected' : '' %>
+              >
+                <%= c.name %> — <%= c.city %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="home-distance">Radius</label>
+          <select id="home-distance" name="distance">
+            <option value="1">Within 1 km</option>
+            <option value="2">Within 2 km</option>
+            <option value="5" selected>Within 5 km</option>
+            <option value="10">Within 10 km</option>
+          </select>
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Search Rooms</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="hero-stats tabular">
+      <span class="hero-stat-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V20h14V9.5"></path>
+        </svg>
+        <span><%= roomCount %> available listings</span>
+      </span>
+      <span class="hero-stat-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <span><%= collegeCount %> listed colleges</span>
+      </span>
+      <span class="hero-stat-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>Admin-moderated properties</span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>How it works</h2>
+        <p class="section-sub">Three clear steps from searching near campus to moving in.</p>
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-head">
+          <span class="step-icon" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <span class="step-num">01</span>
+        </div>
+        <h3>Pick your college</h3>
+        <p>Select your campus and search within 1 to 10 km. Filter by rent, room type, gender preference, and amenities.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-head">
+          <span class="step-icon" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </span>
+          <span class="step-num">02</span>
+        </div>
+        <h3>Check photos &amp; map</h3>
+        <p>Inspect real room photos, deposit terms, and exact map pin distance before spending time commuting.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-head">
+          <span class="step-icon" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </span>
+          <span class="step-num">03</span>
+        </div>
+        <h3>Enquire &amp; review</h3>
+        <p>Send a visit request directly to the room owner. After your visit, leave an honest review for fellow students.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Latest available rooms</h2>
+        <p class="section-sub">Recently approved rooms ready for student visits.</p>
+      </div>
+      <a href="/rooms" class="btn btn-outline btn-sm">
+        <span>View all rooms</span>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+
+    <% if (latestRooms.length === 0) { %>
+      <div class="empty-state">
+        <h3>No rooms listed yet</h3>
+        <p>Room owners can register and submit listings for approval, or check back shortly.</p>
+        <a href="/auth/register" class="btn btn-primary btn-sm">List a Room</a>
+      </div>
+    <% } else { %>
+      <div class="rooms-grid">
+        <% latestRooms.forEach((room) => { %>
+          <%- include('../partials/roomCard', { room }) %>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="cta-banner-copy">
+        <h2>Have a room, PG, or student flat to rent?</h2>
+        <p>
+          List your property with photos and a map pin. Receive direct visit enquiries from verified students near your location.
+        </p>
+      </div>
+      <div class="cta-banner-actions">
+        <% if (currentUser && currentUser.role === 'vendor') { %>
+          <a href="/vendor/rooms/new" class="btn btn-primary btn-lg">Add a Room</a>
+          <a href="/vendor/dashboard" class="btn btn-outline btn-lg">Vendor Dashboard</a>
+        <% } else { %>
+          <a href="/auth/register" class="btn btn-primary btn-lg">List Your Room</a>
+          <a href="/rooms" class="btn btn-outline btn-lg">Browse Listings</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

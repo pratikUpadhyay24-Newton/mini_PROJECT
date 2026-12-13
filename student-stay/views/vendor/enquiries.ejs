@@ -1,0 +1,87 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Enquiry Inbox</h1>
+      <p>Respond to student visit requests and mark completed visits.</p>
+    </div>
+    <a href="/vendor/dashboard" class="btn btn-outline btn-sm">&larr; Back to Dashboard</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <% ['all', 'new', 'contacted', 'visited', 'closed'].forEach((st) => { %>
+      <a
+        href="/vendor/enquiries?status=<%= st %>"
+        class="tab-link <%= statusFilter === st ? 'is-active' : '' %>"
+        style="text-transform: capitalize;"
+      >
+        <%= st %>
+      </a>
+    <% }) %>
+  </div>
+
+  <% if (enquiries.length === 0) { %>
+    <div class="empty-state">
+      <h3>No enquiries in this view</h3>
+      <p>When students request a visit for your approved rooms, their contact details appear here.</p>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Room</th>
+            <th>Message &amp; Visit Date</th>
+            <th>Status</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% enquiries.forEach((enq) => { %>
+            <tr>
+              <td>
+                <strong><%= enq.student ? enq.student.name : 'Student' %></strong>
+                <% if (enq.student) { %>
+                  <div class="form-hint"><%= enq.student.phone || 'No phone' %></div>
+                  <div class="form-hint"><%= enq.student.email %></div>
+                <% } %>
+              </td>
+              <td>
+                <% if (enq.room) { %>
+                  <a href="/rooms/<%= enq.room._id %>"><strong><%= enq.room.title %></strong></a>
+                  <div class="form-hint tabular"><%= formatINR(enq.room.rent) %>/mo</div>
+                <% } %>
+              </td>
+              <td>
+                <div style="max-width: 300px;"><%= enq.message %></div>
+                <% if (enq.preferredVisitDate) { %>
+                  <div class="form-hint">
+                    Visit date: <%= new Date(enq.preferredVisitDate).toLocaleDateString('en-IN') %>
+                  </div>
+                <% } %>
+              </td>
+              <td>
+                <span class="badge badge-<%= enq.status %>"><%= enq.status %></span>
+              </td>
+              <td>
+                <form action="/vendor/enquiries/<%= enq._id %>?_method=PATCH" method="POST" class="action-row">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <select name="status" style="width: auto; padding: 0.3rem 0.5rem; font-size: 0.85rem;">
+                    <% ['new', 'contacted', 'visited', 'closed'].forEach((st) => { %>
+                      <option value="<%= st %>" <%= enq.status === st ? 'selected' : '' %>><%= st %></option>
+                    <% }) %>
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

@@ -1,0 +1,232 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <div style="margin-bottom: 0.35rem; font-size: 0.875rem;">
+        <a href="/rooms">&larr; Back to rooms</a>
+      </div>
+      <h1><%= room.title %></h1>
+      <p><%= room.address %>, <%= room.city %></p>
+    </div>
+
+    <div class="action-row">
+      <span class="badge <%= room.isAvailable ? 'badge-available' : 'badge-full' %>">
+        <%= room.isAvailable ? 'Available' : 'Full' %>
+      </span>
+      <% if (room.status !== 'approved') { %>
+        <span class="badge badge-<%= room.status %>"><%= room.status %></span>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <% if ((isOwner || isAdmin) && room.status !== 'approved') { %>
+    <div class="alert alert-warn">
+      <div>
+        <strong>Preview mode:</strong> This listing is currently <strong><%= room.status %></strong> and is not visible to the public.
+        <% if (room.status === 'rejected' && room.rejectReason) { %>
+          <div>Reason: <%= room.rejectReason %></div>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="detail-layout">
+    <div class="stack-lg">
+      <!-- Photo Gallery -->
+      <section data-gallery>
+        <%
+          const photos = room.photos && room.photos.length > 0
+            ? room.photos
+            : [{ url: '/images/no-photo.svg' }];
+        %>
+        <div class="gallery-main">
+          <img src="<%= photos[0].url %>" alt="<%= room.title %>" data-gallery-main>
+        </div>
+
+        <% if (photos.length > 1) { %>
+          <div class="gallery-thumbs">
+            <% photos.forEach((photo, idx) => { %>
+              <button
+                type="button"
+                class="gallery-thumb <%= idx === 0 ? 'is-active' : '' %>"
+                data-gallery-thumb
+                data-src="<%= photo.url %>"
+                aria-label="View photo <%= idx + 1 %>"
+              >
+                <img src="<%= photo.url %>" alt="Photo <%= idx + 1 %>">
+              </button>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <!-- Overview -->
+      <section class="card">
+        <h2>About this stay</h2>
+        <div class="meta-tags" style="margin-bottom: 0.9rem;">
+          <span class="tag"><%= roomTypeLabel(room.roomType) %></span>
+          <span class="tag"><%= genderLabel(room.gender) %></span>
+          <% if (room.reviewCount > 0) { %>
+            <span class="tag tabular">&#9733; <%= room.avgRating.toFixed(1) %> (<%= room.reviewCount %> reviews)</span>
+          <% } %>
+        </div>
+
+        <p style="white-space: pre-line; margin-bottom: 0;"><%= room.description %></p>
+      </section>
+
+      <!-- Amenities -->
+      <section class="card">
+        <h2>Amenities</h2>
+        <% if (room.amenities && room.amenities.length > 0) { %>
+          <ul class="amenities-list">
+            <% room.amenities.forEach((item) => { %>
+              <li><%= item %></li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p style="color: var(--muted); margin: 0;">No specific amenities listed by the owner.</p>
+        <% } %>
+      </section>
+
+      <!-- Map -->
+      <section class="card">
+        <h2>Location on map</h2>
+        <p class="form-hint" style="margin-bottom: 0.75rem;"><%= room.address %>, <%= room.city %></p>
+        <div
+          class="map-box"
+          data-room-map
+          data-lat="<%= room.location.coordinates[1] %>"
+          data-lng="<%= room.location.coordinates[0] %>"
+          data-title="<%= room.title %>"
+        ></div>
+      </section>
+
+      <!-- Reviews -->
+      <section class="card">
+        <h2>Student Reviews (<%= reviews.length %>)</h2>
+
+        <% if (currentUser && currentUser.role === 'student') { %>
+          <% if (canReview) { %>
+            <form action="/rooms/<%= room._id %>/reviews" method="POST" class="form-grid" style="padding: 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1.25rem;">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-group">
+                <label for="review-rating">Your rating</label>
+                <select id="review-rating" name="rating" required>
+                  <option value="5">5 — Excellent</option>
+                  <option value="4">4 — Good</option>
+                  <option value="3">3 — Average</option>
+                  <option value="2">2 — Below Average</option>
+                  <option value="1">1 — Poor</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="review-comment">Your review</label>
+                <textarea id="review-comment" name="comment" rows="3" minlength="8" required placeholder="Share what stood out during your visit (cleanliness, landlord, water, noise)..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="justify-self: start;">Post Review</button>
+            </form>
+          <% } else if (hasReviewed) { %>
+            <p class="form-hint" style="margin-bottom: 1rem;">You have already reviewed this room.</p>
+          <% } else { %>
+            <p class="form-hint" style="margin-bottom: 1rem;">
+              Reviews are unlocked after you send a visit enquiry and the owner marks your visit as completed.
+            </p>
+          <% } %>
+        <% } %>
+
+        <% if (reviews.length === 0) { %>
+          <p style="color: var(--muted); margin: 0;">No reviews yet for this room.</p>
+        <% } else { %>
+          <div>
+            <% reviews.forEach((rev) => { %>
+              <div class="review-item">
+                <div class="review-head">
+                  <strong><%= rev.student ? rev.student.name : 'Student' %></strong>
+                  <span class="rating-chip tabular">
+                    <span class="star-icon">&#9733;</span> <%= rev.rating %>/5
+                  </span>
+                </div>
+                <p style="margin: 0 0 0.25rem;"><%= rev.comment %></p>
+                <span class="form-hint"><%= new Date(rev.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></span>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="detail-sidebar stack-md">
+      <div class="card stack-md">
+        <div>
+          <div class="room-card-rent tabular" style="font-size: 1.5rem;">
+            <%= formatINR(room.rent) %> <span>/ month</span>
+          </div>
+          <div class="form-hint tabular">
+            Security deposit: <strong><%= formatINR(room.deposit) %></strong>
+          </div>
+        </div>
+
+        <div style="padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.9rem;">
+          <div style="color: var(--muted); font-size: 0.8125rem;">Listed by</div>
+          <strong><%= room.vendor ? (room.vendor.businessName || room.vendor.name) : 'Room Owner' %></strong>
+          <% if (room.vendor && room.vendor.name && room.vendor.businessName) { %>
+            <div class="form-hint">Contact: <%= room.vendor.name %></div>
+          <% } %>
+        </div>
+
+        <% if (currentUser && currentUser.role === 'student') { %>
+          <form action="/rooms/<%= room._id %>/wishlist" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-outline btn-block">
+              <%= isWishlisted ? 'Saved in Wishlist (Remove)' : 'Save to Wishlist' %>
+            </button>
+          </form>
+
+          <% if (room.isAvailable && room.status === 'approved') { %>
+            <% if (studentEnquiry && ['new', 'contacted'].includes(studentEnquiry.status)) { %>
+              <div class="alert alert-info" style="margin-bottom: 0;">
+                <div>
+                  <strong>Enquiry <%= studentEnquiry.status %></strong>
+                  <div class="form-hint">You already sent a request. Track updates in <a href="/student/enquiries">My Enquiries</a>.</div>
+                </div>
+              </div>
+            <% } else { %>
+              <form action="/rooms/<%= room._id %>/enquiry" method="POST" class="form-grid" style="padding-top: 0.75rem; border-top: 1px solid var(--border);">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <h3 style="font-size: 1rem; margin: 0;">Send Visit Enquiry</h3>
+                <div class="form-group">
+                  <label for="enq-date">Preferred visit date (optional)</label>
+                  <input type="date" id="enq-date" name="preferredVisitDate">
+                </div>
+                <div class="form-group">
+                  <label for="enq-msg">Message to owner</label>
+                  <textarea id="enq-msg" name="message" rows="3" minlength="10" required placeholder="Hi, I study nearby and would like to visit this room..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-accent btn-block">Send Enquiry</button>
+              </form>
+            <% } %>
+          <% } else if (!room.isAvailable) { %>
+            <div class="alert alert-warn" style="margin-bottom: 0;">
+              <span>This room is currently marked as full.</span>
+            </div>
+          <% } %>
+        <% } else if (!currentUser) { %>
+          <div style="padding-top: 0.75rem; border-top: 1px solid var(--border);">
+            <p class="form-hint">Log in as a student to save this room or message the owner for a visit.</p>
+            <a href="/auth/login?next=<%= encodeURIComponent('/rooms/' + room._id) %>" class="btn btn-primary btn-block">
+              Log In to Enquire
+            </a>
+          </div>
+        <% } %>
+
+        <% if (isOwner) { %>
+          <a href="/vendor/rooms/<%= room._id %>/edit" class="btn btn-primary btn-block">Edit This Listing</a>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</div>

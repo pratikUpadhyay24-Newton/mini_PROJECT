@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#eef4fa"/>
+  <rect x="0" y="350" width="800" height="150" fill="#cbd5e1"/>
+  <!-- Wardrobe -->
+  <rect x="70" y="100" width="150" height="250" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="3"/>
+  <line x1="145" y1="100" x2="145" y2="350" stroke="#94a3b8" stroke-width="3"/>
+  <circle cx="134" cy="225" r="4" fill="#475569"/>
+  <circle cx="156" cy="225" r="4" fill="#475569"/>
+  <!-- Bed -->
+  <rect x="275" y="260" width="320" height="90" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="275" y="220" width="22" height="140" fill="#1f4e79"/>
+  <rect x="305" y="262" width="80" height="26" rx="5" fill="#e2e8f0"/>
+  <rect x="395" y="275" width="194" height="65" rx="4" fill="#d97706" opacity="0.88"/>
+  <!-- Balcony Door -->
+  <rect x="640" y="85" width="105" height="265" rx="3" fill="#dbeafe" stroke="#475569" stroke-width="5"/>
+  <line x1="640" y1="215" x2="745" y2="215" stroke="#475569" stroke-width="4"/>
+  <!-- Framed Wall Print -->
+  <rect x="365" y="110" width="140" height="80" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="3"/>
+  <rect x="380" y="125" width="110" height="50" fill="#1f4e79" opacity="0.18"/>
+</svg>
