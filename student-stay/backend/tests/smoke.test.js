@@ -1,7 +1,7 @@
-require('dotenv').config();
+const path = require('node:path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const http = require('node:http');
 const connectDB = require('../config/db');
 const createApp = require('../app');
@@ -180,7 +180,7 @@ async function runTests() {
     assert.equal(forbiddenEdit.status, 403);
 
     // Reject non-image upload
-    const uploadsBefore = fs.readdirSync(path.join(__dirname, '..', 'public', 'uploads'));
+    const uploadsBefore = fs.readdirSync(path.join(__dirname, '..', 'uploads'));
     const badForm = new FormData();
     badForm.append('_csrf', await vendor1.getCsrf('/vendor/rooms/new'));
     badForm.append('title', 'Invalid File Test Room');
@@ -328,7 +328,7 @@ async function runTests() {
       '/vendor/dashboard'
     );
     assert.equal(delRes.status, 200);
-    const uploadsAfter = fs.readdirSync(path.join(__dirname, '..', 'public', 'uploads'));
+    const uploadsAfter = fs.readdirSync(path.join(__dirname, '..', 'uploads'));
     assert.deepEqual(uploadsAfter, uploadsBefore);
 
     console.log('ALL TESTS PASSED (12/12 verification suites)');

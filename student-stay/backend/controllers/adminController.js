@@ -41,7 +41,7 @@ async function dashboard(req, res) {
     ]),
   ]);
 
-  res.render('admin/dashboard', {
+  res.render('dashboard', {
     title: 'Admin Moderation',
     useMap: true,
     roomStatus,
@@ -133,7 +133,7 @@ async function showEditCollege(req, res, next) {
     return next(new AppError('College not found.', 404));
   }
 
-  res.render('admin/edit-college', {
+  res.render('edit-college', {
     title: `Edit ${college.name}`,
     useMap: true,
     college,
@@ -155,7 +155,7 @@ async function updateCollege(req, res, next) {
 
   const parsed = collegeSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).render('admin/edit-college', {
+    return res.status(400).render('edit-college', {
       title: `Edit ${college.name}`,
       useMap: true,
       college,

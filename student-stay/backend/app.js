@@ -59,9 +59,16 @@ function createApp() {
     app.set('trust proxy', 1);
   }
 
+  const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+  const ADMIN_DIR = path.join(__dirname, '..', 'admin');
+  const UPLOADS_DIR = path.join(__dirname, 'uploads');
+
   app.engine('ejs', engine);
   app.set('view engine', 'ejs');
-  app.set('views', path.join(__dirname, 'views'));
+  app.set('views', [
+    path.join(FRONTEND_DIR, 'views'),
+    path.join(ADMIN_DIR, 'views'),
+  ]);
 
   app.use(
     helmet({
@@ -87,7 +94,9 @@ function createApp() {
     })
   );
 
-  app.use(express.static(path.join(__dirname, 'public')));
+  app.use(express.static(path.join(FRONTEND_DIR, 'public')));
+  app.use('/admin-assets', express.static(path.join(ADMIN_DIR, 'public')));
+  app.use('/uploads', express.static(UPLOADS_DIR));
   app.use(express.urlencoded({ extended: true }));
   app.use(methodOverride('_method'));
 
